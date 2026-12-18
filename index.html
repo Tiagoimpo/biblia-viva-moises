@@ -85,7 +85,7 @@
           <div class="ref">EP. ${n} • ${r}</div>
           <h2 class="title">${t}</h2>
           <div class="media-box">
-            <video controls playsinline preload="metadata" poster="${svgPoster(n, r)}">
+            <video autoplay muted playsinline controls playsinline preload="metadata" poster="${svgPoster(n, r)}">
               <source src="./videos/ep-${n}.mp4" type="video/mp4" />
             </video>
             <div class="media-note">
@@ -136,5 +136,31 @@
     }
     atualizarUI();
   </script>
+
+<script>
+(function(){
+  function armAutoplay(){
+    const vids = document.querySelectorAll("video");
+    vids.forEach((v, i) => {
+      v.muted = true;
+      v.playsInline = true;
+      v.setAttribute("muted", "");
+      v.setAttribute("playsinline", "");
+      if (i === 0) v.play().catch(()=>{});
+      v.addEventListener("ended", () => {
+        const nextBtn = document.querySelector("[data-next], .btn-next, #nextEp");
+        if (nextBtn) nextBtn.click();
+      }, { once: false });
+    });
+  }
+  document.addEventListener("DOMContentLoaded", armAutoplay);
+  document.addEventListener("click", () => {
+    document.querySelectorAll("video").forEach(v => {
+      if (v.paused) v.play().catch(()=>{});
+    });
+  }, { passive: true });
+})();
+</script>
+
 </body>
 </html>
