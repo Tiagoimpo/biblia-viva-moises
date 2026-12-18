@@ -4,6 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#111318" />
+  <link rel="manifest" href="./manifest.webmanifest" />
   <title>Bíblia Viva • Moisés</title>
   <style>
     :root { --bg:#111318; --card:#1b1f27; --text:#f4f5f7; --muted:#a6b0c2; --gold:#e5b54b; --line:#2c323f; }
@@ -79,6 +80,9 @@
       }
     });
     atualizarBadge();
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+    }
   </script>
 </body>
 </html>
