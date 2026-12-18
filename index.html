@@ -1,43 +1,84 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Bíblia Viva — A História Completa de Moisés</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#111318" />
+  <title>Bíblia Viva • Moisés</title>
   <style>
-    :root { --bg:#070605; --surface:#14110d; --gold:#d4a853; --text:#f5efe4; --muted:#b5a995; }
-    * { box-sizing:border-box; margin:0; padding:0; }
-    body { background:var(--bg); color:var(--text); font-family:system-ui,sans-serif; padding:24px; }
-    .card { max-width:440px; margin:0 auto; background:var(--surface); border:1px solid rgba(212,168,83,.3); border-radius:18px; padding:20px; }
-    h1 { color:var(--gold); font-size:20px; margin-bottom:8px; }
-    p { color:var(--muted); font-size:14px; line-height:1.5; margin-bottom:14px; }
-    .ep { border-top:1px solid rgba(255,255,255,.08); padding:12px 0; }
-    .ep strong { color:var(--text); display:block; font-size:15px; }
-    .ep span { color:var(--gold); font-size:12px; }
+    :root { --bg:#111318; --card:#1b1f27; --text:#f4f5f7; --muted:#a6b0c2; --gold:#e5b54b; --line:#2c323f; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); }
+    .top { position:sticky; top:0; z-index:10; background:rgba(17,19,24,.94); backdrop-filter:blur(8px); border-bottom:1px solid var(--line); padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .top h1 { margin:0; font-size:16px; }
+    .badge { font-size:12px; color:var(--gold); border:1px solid var(--line); padding:4px 10px; border-radius:999px; white-space:nowrap; }
+    .feed { scroll-snap-type:y mandatory; overflow-y:auto; height:calc(100dvh - 57px); }
+    .slide { min-height:calc(100dvh - 57px); scroll-snap-align:start; padding:20px 16px 32px; display:flex; flex-direction:column; justify-content:space-between; max-width:680px; margin:0 auto; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:20px; }
+    .ref { color:var(--gold); font-size:12px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; }
+    .title { margin:8px 0 12px; font-size:24px; line-height:1.2; }
+    .summary { margin:0; color:var(--muted); font-size:15px; line-height:1.6; }
+    .actions { display:flex; gap:10px; margin-top:16px; }
+    button { flex:1; border:1px solid var(--line); background:#232834; color:var(--text); padding:12px 14px; border-radius:12px; font-weight:600; cursor:pointer; }
+    button.primary { background:var(--gold); color:#111318; border-color:var(--gold); }
+    button:disabled { opacity:.4; cursor:default; }
   </style>
 </head>
 <body>
-  <div class="card">
+  <header class="top">
     <h1>Bíblia Viva • Moisés</h1>
-    <p>Versão base publicada no GitHub Pages. Substitua pelo HTML completo de 10 episódios quando quiser.</p>
-    <div id="lista"></div>
-  </div>
+    <span class="badge" id="prog">0/10 lidos</span>
+  </header>
+  <main class="feed" id="feed"></main>
   <script>
-    const eps = [
-      ["01", "O Cesto no Rio Nilo", "Êxodo 1–2"],
-      ["02", "A Fuga para o Deserto", "Êxodo 2:11–25"],
-      ["03", "A Sarça que Não se Consumia", "Êxodo 3–4"],
-      ["04", "De Volta ao Palácio", "Êxodo 5–6"],
-      ["05", "As Dez Pragas do Egito", "Êxodo 7–12"],
-      ["06", "A Travessia do Mar Vermelho", "Êxodo 14–15"],
-      ["07", "O Maná e a Rocha", "Êxodo 16–17"],
-      ["08", "O Monte Sinai", "Êxodo 19–20"],
-      ["09", "O Bezerro de Ouro", "Êxodo 32"],
-      ["10", "O Monte Nebo", "Deuteronômio 34"]
+    const EPS = [
+      ["01", "O Cesto no Rio Nilo", "Êxodo 1–2", "Salvo das águas por um plano silencioso, Moisés cresce entre dois mundos até descobrir a dor do próprio povo."],
+      ["02", "A Fuga para o Deserto", "Êxodo 2:11–25", "A pressa em fazer justiça com as próprias mãos leva ao exílio em Midiã, onde o silêncio molda o caráter."],
+      ["03", "A Sarça que Não se Consumia", "Êxodo 3–4", "No meio do deserto, Deus chama pelo nome e transforma desculpas em envio."],
+      ["04", "De Volta ao Palácio", "Êxodo 5–6", "A primeira resposta do Faraó é endurecer o jugo — o momento em que a fé precisa suportar o atrito."],
+      ["05", "As Dez Pragas do Egito", "Êxodo 7–12", "Cada juízo expõe a fragilidade dos ídolos egípcios e prepara a noite da libertação."],
+      ["06", "A Travessia do Mar Vermelho", "Êxodo 14–15", "Encurralado entre o exército e o mar, Israel vê Deus abrir caminho onde não havia saída."],
+      ["07", "O Maná e a Rocha", "Êxodo 16–17", "Livre da escravidão, o povo aprende a depender de provisão diária em vez de memória do passado."],
+      ["08", "O Monte Sinai", "Êxodo 19–20", "Aliança, presença e direção: a liberdade ganha forma em mandamentos para viver em comunidade."],
+      ["09", "O Bezerro de Ouro", "Êxodo 32", "A demora no monte testa a paciência e revela como o coração humano tenta fabricar atalhos."],
+      ["10", "O Monte Nebo", "Deuteronômio 34", "Ao fim da caminhada, a promessa se avista no horizonte e o legado segue adiante."]
     ];
-    document.getElementById("lista").innerHTML = eps.map(([n,t,r]) =>
-      `<div class="ep"><span>EP. ${n} • ${r}</span><strong>${t}</strong></div>`
-    ).join("");
+    const KEY = "bvm_lidos_v1";
+    const lidos = new Set(JSON.parse(localStorage.getItem(KEY) || "[]"));
+    const feed = document.getElementById("feed");
+    const prog = document.getElementById("prog");
+    const atualizarBadge = () => { prog.textContent = `${lidos.size}/${EPS.length} lidos`; };
+
+    feed.innerHTML = EPS.map(([n, t, r, s], i) => `
+      <section class="slide" id="ep-${i}">
+        <article class="card">
+          <div class="ref">EP. ${n} • ${r}</div>
+          <h2 class="title">${t}</h2>
+          <p class="summary">${s}</p>
+          <div class="actions">
+            <button type="button" data-check="${n}">${lidos.has(n) ? "✓ Lido" : "Marcar lido"}</button>
+            <button type="button" class="primary" data-go="${i + 1}" ${i === EPS.length - 1 ? "disabled" : ""}>Próximo</button>
+          </div>
+        </article>
+      </section>
+    `).join("");
+
+    feed.addEventListener("click", (e) => {
+      const check = e.target.closest("[data-check]");
+      if (check) {
+        const n = check.dataset.check;
+        if (lidos.has(n)) lidos.delete(n); else lidos.add(n);
+        localStorage.setItem(KEY, JSON.stringify([...lidos]));
+        check.textContent = lidos.has(n) ? "✓ Lido" : "Marcar lido";
+        atualizarBadge();
+      }
+      const go = e.target.closest("[data-go]");
+      if (go) {
+        const alvo = document.getElementById(`ep-${go.dataset.go}`);
+        if (alvo) alvo.scrollIntoView({ behavior: "smooth" });
+      }
+    });
+    atualizarBadge();
   </script>
 </body>
 </html>
