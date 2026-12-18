@@ -10,79 +10,131 @@
     :root { --bg:#111318; --card:#1b1f27; --text:#f4f5f7; --muted:#a6b0c2; --gold:#e5b54b; --line:#2c323f; }
     * { box-sizing:border-box; }
     body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); }
-    .top { position:sticky; top:0; z-index:10; background:rgba(17,19,24,.94); backdrop-filter:blur(8px); border-bottom:1px solid var(--line); padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .top { position:sticky; top:0; z-index:10; background:rgba(17,19,24,.95); backdrop-filter:blur(8px); border-bottom:1px solid var(--line); padding:10px 14px; }
+    .top-row { display:flex; align-items:center; justify-content:space-between; gap:10px; }
     .top h1 { margin:0; font-size:16px; }
     .badge { font-size:12px; color:var(--gold); border:1px solid var(--line); padding:4px 10px; border-radius:999px; white-space:nowrap; }
-    .feed { scroll-snap-type:y mandatory; overflow-y:auto; height:calc(100dvh - 57px); }
-    .slide { min-height:calc(100dvh - 57px); scroll-snap-align:start; padding:20px 16px 32px; display:flex; flex-direction:column; justify-content:space-between; max-width:680px; margin:0 auto; }
-    .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:20px; }
+    .dots { display:flex; gap:6px; overflow-x:auto; padding-top:8px; scrollbar-width:none; }
+    .dots::-webkit-scrollbar { display:none; }
+    .dot { border:1px solid var(--line); background:#181c24; color:var(--muted); border-radius:999px; padding:4px 9px; font-size:11px; font-weight:700; cursor:pointer; flex:0 0 auto; }
+    .dot.done { border-color:var(--gold); color:var(--gold); }
+    .feed { scroll-snap-type:y mandatory; overflow-y:auto; height:calc(100dvh - 88px); }
+    .slide { min-height:calc(100dvh - 88px); scroll-snap-align:start; padding:16px 14px 28px; display:flex; flex-direction:column; justify-content:center; max-width:720px; margin:0 auto; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px; }
     .ref { color:var(--gold); font-size:12px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; }
-    .title { margin:8px 0 12px; font-size:24px; line-height:1.2; }
-    .summary { margin:0; color:var(--muted); font-size:15px; line-height:1.6; }
-    .actions { display:flex; gap:10px; margin-top:16px; }
-    button { flex:1; border:1px solid var(--line); background:#232834; color:var(--text); padding:12px 14px; border-radius:12px; font-weight:600; cursor:pointer; }
+    .title { margin:6px 0 10px; font-size:22px; line-height:1.2; }
+    .media-box { position:relative; border-radius:14px; overflow:hidden; border:1px solid var(--line); background:#0c0e13; margin-bottom:12px; }
+    video { display:block; width:100%; max-height:260px; object-fit:cover; background:#0c0e13; }
+    .media-note { padding:8px 12px; font-size:12px; color:var(--muted); border-top:1px solid var(--line); display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+    .verse { background:#141820; border-left:3px solid var(--gold); padding:10px 12px; border-radius:8px; font-size:13px; color:var(--text); margin-bottom:10px; }
+    .summary { margin:0 0 8px; color:var(--muted); font-size:14px; line-height:1.55; }
+    .reflection { margin:0; color:#d8dee9; font-size:13px; line-height:1.5; }
+    .actions { display:grid; grid-template-columns:1fr 1.2fr 1fr; gap:8px; margin-top:14px; }
+    button { border:1px solid var(--line); background:#232834; color:var(--text); padding:11px 10px; border-radius:12px; font-weight:600; font-size:13px; cursor:pointer; }
     button.primary { background:var(--gold); color:#111318; border-color:var(--gold); }
-    button:disabled { opacity:.4; cursor:default; }
+    button:disabled { opacity:.38; cursor:default; }
   </style>
 </head>
 <body>
   <header class="top">
-    <h1>Bíblia Viva • Moisés</h1>
-    <span class="badge" id="prog">0/10 lidos</span>
+    <div class="top-row">
+      <h1>Bíblia Viva • Moisés</h1>
+      <span class="badge" id="prog">0/10 lidos</span>
+    </div>
+    <nav class="dots" id="dots" aria-label="Episódios"></nav>
   </header>
   <main class="feed" id="feed"></main>
   <script>
     const EPS = [
-      ["01", "O Cesto no Rio Nilo", "Êxodo 1–2", "Salvo das águas por um plano silencioso, Moisés cresce entre dois mundos até descobrir a dor do próprio povo."],
-      ["02", "A Fuga para o Deserto", "Êxodo 2:11–25", "A pressa em fazer justiça com as próprias mãos leva ao exílio em Midiã, onde o silêncio molda o caráter."],
-      ["03", "A Sarça que Não se Consumia", "Êxodo 3–4", "No meio do deserto, Deus chama pelo nome e transforma desculpas em envio."],
-      ["04", "De Volta ao Palácio", "Êxodo 5–6", "A primeira resposta do Faraó é endurecer o jugo — o momento em que a fé precisa suportar o atrito."],
-      ["05", "As Dez Pragas do Egito", "Êxodo 7–12", "Cada juízo expõe a fragilidade dos ídolos egípcios e prepara a noite da libertação."],
-      ["06", "A Travessia do Mar Vermelho", "Êxodo 14–15", "Encurralado entre o exército e o mar, Israel vê Deus abrir caminho onde não havia saída."],
-      ["07", "O Maná e a Rocha", "Êxodo 16–17", "Livre da escravidão, o povo aprende a depender de provisão diária em vez de memória do passado."],
-      ["08", "O Monte Sinai", "Êxodo 19–20", "Aliança, presença e direção: a liberdade ganha forma em mandamentos para viver em comunidade."],
-      ["09", "O Bezerro de Ouro", "Êxodo 32", "A demora no monte testa a paciência e revela como o coração humano tenta fabricar atalhos."],
-      ["10", "O Monte Nebo", "Deuteronômio 34", "Ao fim da caminhada, a promessa se avista no horizonte e o legado segue adiante."]
+      ["01", "O Cesto no Rio Nilo", "Êxodo 1–2", "Êxodo 2:3", "Salvo das águas por um plano silencioso, Moisés cresce entre dois mundos até descobrir a dor do próprio povo.", "Mesmo quando o cenário parece hostil, Deus preserva começos improváveis."],
+      ["02", "A Fuga para o Deserto", "Êxodo 2:11–25", "Êxodo 2:15", "A pressa em fazer justiça com as próprias mãos leva ao exílio em Midiã, onde o silêncio molda o caráter.", "O deserto não é tempo perdido: muitas vezes é onde a alma é amadurecida."],
+      ["03", "A Sarça que Não se Consumia", "Êxodo 3–4", "Êxodo 3:14", "No meio do deserto, Deus chama pelo nome e transforma desculpas em envio.", "A vocação começa quando o foco sai da própria insuficiência e vai para quem envia."],
+      ["04", "De Volta ao Palácio", "Êxodo 5–6", "Êxodo 5:22–23", "A primeira resposta do Faraó é endurecer o jugo — o momento em que a fé precisa suportar o atrito.", "Resistência inicial não significa ausência de promessa."],
+      ["05", "As Dez Pragas do Egito", "Êxodo 7–12", "Êxodo 12:13", "Cada juízo expõe a fragilidade dos ídolos egípcios e prepara a noite da libertação.", "A redenção exige ruptura com sistemas que escravizam."],
+      ["06", "A Travessia do Mar Vermelho", "Êxodo 14–15", "Êxodo 14:14", "Encurralado entre o exército e o mar, Israel vê Deus abrir caminho onde não havia saída.", "Coragem é avançar quando o caminho só se revela passo a passo."],
+      ["07", "O Maná e a Rocha", "Êxodo 16–17", "Êxodo 16:4", "Livre da escravidão, o povo aprende a depender de provisão diária em vez de memória do passado.", "Confiar no hoje é mais difícil do que lembrar do ontem."],
+      ["08", "O Monte Sinai", "Êxodo 19–20", "Êxodo 19:5–6", "Aliança, presença e direção: a liberdade ganha forma em mandamentos para viver em comunidade.", "Liberdade sem propósito se perde; aliança dá chão."],
+      ["09", "O Bezerro de Ouro", "Êxodo 32", "Êxodo 32:26", "A demora no monte testa a paciência e revela como o coração humano tenta fabricar atalhos.", "Ansiedade costuma produzir ídolos rápidos e vazios."],
+      ["10", "O Monte Nebo", "Deuteronômio 34", "Deuteronômio 34:4–5", "Ao fim da caminhada, a promessa se avista no horizonte e o legado segue adiante.", "Uma vida fiel termina entregando o futuro a quem continua."]
     ];
     const KEY = "bvm_lidos_v1";
     const lidos = new Set(JSON.parse(localStorage.getItem(KEY) || "[]"));
     const feed = document.getElementById("feed");
+    const dots = document.getElementById("dots");
     const prog = document.getElementById("prog");
-    const atualizarBadge = () => { prog.textContent = `${lidos.size}/${EPS.length} lidos`; };
 
-    feed.innerHTML = EPS.map(([n, t, r, s], i) => `
+    const svgPoster = (n, r) => "data:image/svg+xml," + encodeURIComponent(
+      `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 420'>` +
+      `<rect width='800' height='420' fill='#141821'/>` +
+      `<circle cx='660' cy='90' r='130' fill='#e5b54b' fill-opacity='0.12'/>` +
+      `<text x='44' y='74' fill='#e5b54b' font-size='22' font-family='sans-serif' font-weight='700'>EP. ${n} • ${r}</text>` +
+      `<text x='44' y='225' fill='#f4f5f7' font-size='44' font-family='sans-serif' font-weight='700'>Vídeo do capítulo</text>` +
+      `<text x='44' y='272' fill='#a6b0c2' font-size='24' font-family='sans-serif'>Coloque videos/ep-${n}.mp4 no repositório</text></svg>`
+    );
+
+    const atualizarUI = () => {
+      prog.textContent = `${lidos.size}/${EPS.length} lidos`;
+      dots.innerHTML = EPS.map(([n], i) =>
+        `<button type="button" class="dot ${lidos.has(n) ? "done" : ""}" data-go="${i}">EP ${n}</button>`
+      ).join("");
+    };
+
+    feed.innerHTML = EPS.map(([n, t, r, v, s, refx], i) => `
       <section class="slide" id="ep-${i}">
         <article class="card">
           <div class="ref">EP. ${n} • ${r}</div>
           <h2 class="title">${t}</h2>
+          <div class="media-box">
+            <video controls playsinline preload="metadata" poster="${svgPoster(n, r)}">
+              <source src="./videos/ep-${n}.mp4" type="video/mp4" />
+            </video>
+            <div class="media-note">
+              <span>Arquivo: videos/ep-${n}.mp4</span>
+              <span class="vid-status" data-vid="${n}">Aguardando vídeo</span>
+            </div>
+          </div>
+          <div class="verse"><strong>Versículo-chave:</strong> ${v}</div>
           <p class="summary">${s}</p>
+          <p class="reflection"><strong>Reflexão:</strong> ${refx}</p>
           <div class="actions">
-            <button type="button" data-check="${n}">${lidos.has(n) ? "✓ Lido" : "Marcar lido"}</button>
-            <button type="button" class="primary" data-go="${i + 1}" ${i === EPS.length - 1 ? "disabled" : ""}>Próximo</button>
+            <button type="button" data-go="${i - 1}" ${i === 0 ? "disabled" : ""}>Anterior</button>
+            <button type="button" class="primary" data-check="${n}">${lidos.has(n) ? "✓ Lido" : "Marcar lido"}</button>
+            <button type="button" data-go="${i + 1}" ${i === EPS.length - 1 ? "disabled" : ""}>Próximo</button>
           </div>
         </article>
       </section>
     `).join("");
 
-    feed.addEventListener("click", (e) => {
+    feed.querySelectorAll("video").forEach((vid, idx) => {
+      const n = EPS[idx][0];
+      const status = feed.querySelector(`[data-vid="${n}"]`);
+      vid.addEventListener("loadedmetadata", () => { if (status) status.textContent = "Vídeo pronto"; });
+      vid.addEventListener("error", () => { if (status) status.textContent = "Sem MP4 ainda (poster ativo)"; });
+    });
+
+    const onNav = (e) => {
       const check = e.target.closest("[data-check]");
       if (check) {
         const n = check.dataset.check;
         if (lidos.has(n)) lidos.delete(n); else lidos.add(n);
         localStorage.setItem(KEY, JSON.stringify([...lidos]));
         check.textContent = lidos.has(n) ? "✓ Lido" : "Marcar lido";
-        atualizarBadge();
+        atualizarUI();
+        return;
       }
       const go = e.target.closest("[data-go]");
-      if (go) {
+      if (go && !go.disabled) {
         const alvo = document.getElementById(`ep-${go.dataset.go}`);
         if (alvo) alvo.scrollIntoView({ behavior: "smooth" });
       }
-    });
-    atualizarBadge();
+    };
+
+    feed.addEventListener("click", onNav);
+    dots.addEventListener("click", onNav);
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
     }
+    atualizarUI();
   </script>
 </body>
 </html>

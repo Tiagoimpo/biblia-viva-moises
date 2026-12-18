@@ -1,4 +1,4 @@
-const CACHE = "bvm-v1";
+const CACHE = "bvm-v2";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest"];
 
 self.addEventListener("install", (e) => {
@@ -17,6 +17,7 @@ self.addEventListener("activate", (e) => {
 
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
+  if (e.request.destination === "video") return;
   e.respondWith(
     caches.match(e.request).then(
       (cached) =>
